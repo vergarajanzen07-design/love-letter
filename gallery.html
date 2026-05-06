@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>📸 Love Gallery | Virtual Love Letters</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-pink: #fda4af;
+            --primary-hover: #fb7185;
+            --bg-gradient: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+            --text-main: #4c0519;
+            --text-muted: #9f1239;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --shadow: 0 10px 30px rgba(251, 113, 133, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        /* Shared Styles (Lock, Blobs, Nav) */
+        #lockScreen { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: var(--bg-gradient); z-index: 9999; display: flex; flex-direction: column; justify-content: center; align-items: center; transition: opacity 0.8s ease, visibility 0.8s; }
+        #lockScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+        .lock-card { background: var(--glass); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); padding: 3rem 2rem; border-radius: 40px; box-shadow: var(--shadow); text-align: center; width: 90%; max-width: 400px; animation: float 4s ease-in-out infinite; }
+        .heart-padlock { font-size: 5rem; margin-bottom: 1.5rem; display: inline-block; filter: drop-shadow(0 5px 15px rgba(251, 113, 133, 0.3)); }
+        .lock-title { font-family: 'Dancing Script', cursive; font-size: 2.2rem; margin-bottom: 1.5rem; color: var(--text-main); }
+        .passcode-input { width: 100%; padding: 1rem; border-radius: 20px; border: 2px solid var(--primary-pink); background: rgba(255, 255, 255, 0.5); font-size: 1.2rem; text-align: center; letter-spacing: 0.5rem; outline: none; transition: all 0.3s ease; margin-bottom: 1.5rem; }
+        .passcode-input:focus { border-color: var(--primary-hover); box-shadow: 0 0 15px rgba(251, 113, 133, 0.2); }
+        .unlock-btn { padding: 0.8rem 2.5rem; background: var(--primary-hover); color: white; border: none; border-radius: 50px; font-weight: 600; cursor: pointer; transition: all 0.3s ease; box-shadow: 0 4px 10px rgba(251, 113, 133, 0.2); }
+        .unlock-btn:hover { transform: scale(1.05); background: #e11d48; }
+
+        .blob { position: fixed; width: 400px; height: 400px; background: radial-gradient(circle, rgba(253, 164, 175, 0.2) 0%, transparent 70%); z-index: -1; filter: blur(60px); animation: move 20s infinite alternate; }
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; animation-delay: -5s; }
+
+        @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-15px); } }
+        @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-10px); } 75% { transform: translateX(10px); } }
+        @keyframes move { from { transform: translate(0, 0); } to { transform: translate(50px, 100px); } }
+        .shake { animation: shake 0.4s ease-in-out; }
+
+        .container { width: 100%; max-width: 800px; animation: fadeIn 1s ease-out; }
+        header { text-align: center; margin-bottom: 2.5rem; }
+        h1 { font-family: 'Dancing Script', cursive; font-size: 3.5rem; margin-bottom: 0.5rem; background: linear-gradient(to right, #e11d48, #fb7185); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+        .app-nav { display: flex; justify-content: center; gap: 1.5rem; margin-top: 1.5rem; }
+        .nav-item { text-decoration: none; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; padding: 0.5rem 1.2rem; border-radius: 20px; background: rgba(255, 255, 255, 0.3); transition: all 0.3s ease; border: 1px solid transparent; }
+        .nav-item:hover { background: rgba(255, 255, 255, 0.6); color: var(--text-main); }
+        .nav-item.active { background: var(--primary-pink); color: white; border-color: var(--primary-hover); }
+
+        /* Gallery Specific Styles */
+        .upload-section {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+            text-align: center;
+        }
+
+        .upload-label {
+            display: inline-block;
+            padding: 1rem 2rem;
+            background: white;
+            color: var(--text-main);
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: 600;
+            border: 2px dashed var(--primary-pink);
+            transition: all 0.3s ease;
+        }
+
+        .upload-label:hover {
+            background: var(--fef2f2);
+            border-style: solid;
+            transform: translateY(-2px);
+        }
+
+        #imageInput { display: none; }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.5rem;
+            padding-bottom: 5rem;
+        }
+
+        .photo-card {
+            background: white;
+            padding: 10px;
+            padding-bottom: 30px;
+            border-radius: 4px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transform: rotate(var(--rotation));
+            transition: all 0.3s ease;
+            position: relative;
+            animation: fadeIn 0.5s ease-out backwards;
+        }
+
+        .photo-card:hover {
+            transform: rotate(0) scale(1.05);
+            z-index: 10;
+        }
+
+        .photo-card img {
+            width: 100%;
+            height: 180px;
+            object-fit: cover;
+            border-radius: 2px;
+            margin-bottom: 10px;
+        }
+
+        .photo-date {
+            font-family: 'Dancing Script', cursive;
+            text-align: center;
+            font-size: 1.1rem;
+            color: #555;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(225, 29, 72, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 24px;
+            height: 24px;
+            cursor: pointer;
+            font-size: 0.8rem;
+            display: none;
+        }
+
+        .photo-card:hover .delete-btn { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    </style>
+</head>
+<body>
+    <!-- Lock Screen -->
+    <div id="lockScreen">
+        <div class="lock-card" id="lockCard">
+            <div class="heart-padlock">🔒❤️</div>
+            <h2 class="lock-title">Our Secret Gallery</h2>
+            <input type="password" id="passcodeInput" class="passcode-input" placeholder="••••••" maxlength="6">
+            <br>
+            <button class="unlock-btn" id="unlockBtn">Unlock</button>
+        </div>
+    </div>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>📸 Love Gallery</h1>
+            <nav class="app-nav">
+                <a href="index.html" class="nav-item">Letters</a>
+                <a href="gallery.html" class="nav-item active">Gallery</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="upload-section">
+                <p style="margin-bottom: 1rem; color: var(--text-muted);">Share a new memory today...</p>
+                <label for="imageInput" class="upload-label">
+                    ✨ Upload a Photo
+                </label>
+                <input type="file" id="imageInput" accept="image/*">
+            </div>
+
+            <div class="gallery-grid" id="galleryGrid">
+                <!-- Photos will appear here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const CORRECT_PASSCODE = '071208';
+        const lockScreen = document.getElementById('lockScreen');
+        const lockCard = document.getElementById('lockCard');
+        const passcodeInput = document.getElementById('passcodeInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+        const imageInput = document.getElementById('imageInput');
+        const galleryGrid = document.getElementById('galleryGrid');
+
+        // Lock Logic (Shared)
+        const IS_UNLOCKED_KEY = 'isUnlocked_love_app';
+
+        // Auto-unlock if already done in this session
+        if (sessionStorage.getItem(IS_UNLOCKED_KEY) === 'true') {
+            lockScreen.style.display = 'none';
+        }
+
+        unlockBtn.addEventListener('click', verifyPasscode);
+        passcodeInput.addEventListener('keypress', (e) => { if (e.key === 'Enter') verifyPasscode(); });
+        function verifyPasscode() {
+            if (passcodeInput.value === CORRECT_PASSCODE) {
+                sessionStorage.setItem(IS_UNLOCKED_KEY, 'true');
+                lockScreen.classList.add('hidden');
+                setTimeout(() => { lockScreen.style.display = 'none'; }, 800);
+            } else {
+                lockCard.classList.add('shake');
+                passcodeInput.value = '';
+                setTimeout(() => { lockCard.classList.remove('shake'); }, 400);
+            }
+        }
+
+        // Gallery Logic
+        window.addEventListener('DOMContentLoaded', loadPhotos);
+
+        imageInput.addEventListener('change', function(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(event) {
+                const photo = {
+                    id: Date.now(),
+                    src: event.target.result,
+                    date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+                };
+                savePhoto(photo);
+                addPhotoToDOM(photo, true);
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function savePhoto(photo) {
+            const photos = JSON.parse(localStorage.getItem('love_gallery') || '[]');
+            photos.unshift(photo);
+            localStorage.setItem('love_gallery', JSON.stringify(photos));
+        }
+
+        function loadPhotos() {
+            const photos = JSON.parse(localStorage.getItem('love_gallery') || '[]');
+            photos.forEach(photo => addPhotoToDOM(photo));
+        }
+
+        function addPhotoToDOM(photo, animate = false) {
+            const card = document.createElement('div');
+            card.className = 'photo-card';
+            // Random rotation for polaroid effect
+            const rotation = (Math.random() * 6 - 3).toFixed(2);
+            card.style.setProperty('--rotation', `${rotation}deg`);
+
+            card.innerHTML = `
+                <button class="delete-btn" onclick="deletePhoto(${photo.id})">×</button>
+                <img src="${photo.src}" alt="Memory">
+                <div class="photo-date">${photo.date}</div>
+            `;
+
+            if (animate) {
+                galleryGrid.prepend(card);
+            } else {
+                galleryGrid.appendChild(card);
+            }
+        }
+
+        function deletePhoto(id) {
+            if (confirm('Delete this memory?')) {
+                let photos = JSON.parse(localStorage.getItem('love_gallery') || '[]');
+                photos = photos.filter(p => p.id !== id);
+                localStorage.setItem('love_gallery', JSON.stringify(photos));
+                location.reload();
+            }
+        }
+    </script>
+</body>
+</html>

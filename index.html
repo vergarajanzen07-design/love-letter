@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>💌 Virtual Love Letters</title>
+    <meta name="description" content="A romantic space for long-distance love letters.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --primary-pink: #fda4af;
+            --primary-hover: #fb7185;
+            --bg-gradient: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+            --text-main: #4c0519;
+            --text-muted: #9f1239;
+            --glass: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --shadow: 0 10px 30px rgba(251, 113, 133, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            padding: 2rem 1rem;
+            overflow-x: hidden;
+        }
+
+        /* Lock Screen */
+        #lockScreen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-gradient);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 0.8s ease, visibility 0.8s;
+        }
+
+        #lockScreen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .lock-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            padding: 3rem 2rem;
+            border-radius: 40px;
+            box-shadow: var(--shadow);
+            text-align: center;
+            width: 90%;
+            max-width: 400px;
+            animation: float 4s ease-in-out infinite;
+        }
+
+        .heart-padlock {
+            font-size: 5rem;
+            margin-bottom: 1.5rem;
+            display: inline-block;
+            filter: drop-shadow(0 5px 15px rgba(251, 113, 133, 0.3));
+        }
+
+        .lock-title {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.2rem;
+            margin-bottom: 1.5rem;
+            color: var(--text-main);
+        }
+
+        .passcode-input {
+            width: 100%;
+            padding: 1rem;
+            border-radius: 20px;
+            border: 2px solid var(--primary-pink);
+            background: rgba(255, 255, 255, 0.5);
+            font-size: 1.2rem;
+            text-align: center;
+            letter-spacing: 0.5rem;
+            outline: none;
+            transition: all 0.3s ease;
+            margin-bottom: 1.5rem;
+        }
+
+        .passcode-input:focus {
+            border-color: var(--primary-hover);
+            box-shadow: 0 0 15px rgba(251, 113, 133, 0.2);
+        }
+
+        .unlock-btn {
+            padding: 0.8rem 2.5rem;
+            background: var(--primary-hover);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 10px rgba(251, 113, 133, 0.2);
+        }
+
+        .unlock-btn:hover {
+            transform: scale(1.05);
+            background: #e11d48;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-10px); }
+            75% { transform: translateX(10px); }
+        }
+
+        .shake {
+            animation: shake 0.4s ease-in-out;
+        }
+
+        /* Decorative Blobs */
+        .blob {
+            position: fixed;
+            width: 400px;
+            height: 400px;
+            background: radial-gradient(circle, rgba(253, 164, 175, 0.2) 0%, transparent 70%);
+            z-index: -1;
+            filter: blur(60px);
+            animation: move 20s infinite alternate;
+        }
+
+        .blob-1 { top: -100px; left: -100px; }
+        .blob-2 { bottom: -100px; right: -100px; animation-delay: -5s; }
+
+        @keyframes move {
+            from { transform: translate(0, 0); }
+            to { transform: translate(50px, 100px); }
+        }
+
+        /* Main Container */
+        .container {
+            width: 100%;
+            max-width: 550px;
+            animation: fadeIn 1s ease-out;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 2.5rem;
+        }
+
+        .app-nav {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-top: 1.5rem;
+        }
+
+        .nav-item {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-size: 0.9rem;
+            padding: 0.5rem 1.2rem;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .nav-item:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: var(--text-main);
+        }
+
+        .nav-item.active {
+            background: var(--primary-pink);
+            color: white;
+            border-color: var(--primary-hover);
+        }
+
+        h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 3.5rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #e11d48, #fb7185);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+
+        /* Input Card */
+        .input-card {
+            background: var(--glass);
+            backdrop-filter: blur(15px);
+            border: 1px solid var(--glass-border);
+            padding: 2rem;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+            margin-bottom: 3rem;
+            transition: transform 0.3s ease;
+        }
+
+        .input-card:focus-within {
+            transform: scale(1.02);
+        }
+
+        textarea {
+            width: 100%;
+            height: 150px;
+            background: rgba(255, 255, 255, 0.4);
+            border: 2px dashed var(--primary-pink);
+            border-radius: 20px;
+            padding: 1.2rem;
+            font-family: inherit;
+            font-size: 1rem;
+            color: var(--text-main);
+            resize: none;
+            outline: none;
+            transition: border-color 0.3s ease;
+        }
+
+        textarea:focus {
+            border-style: solid;
+            border-color: var(--primary-hover);
+        }
+
+        textarea::placeholder {
+            color: #fda4af;
+            font-style: italic;
+        }
+
+        .send-btn {
+            display: block;
+            width: 100%;
+            margin-top: 1.5rem;
+            padding: 1rem;
+            background: var(--primary-hover);
+            color: white;
+            border: none;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 4px 15px rgba(251, 113, 133, 0.3);
+        }
+
+        .send-btn:hover {
+            transform: translateY(-3px);
+            background: #e11d48;
+            box-shadow: 0 8px 25px rgba(251, 113, 133, 0.4);
+        }
+
+        .send-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Letters Section */
+        .letters-container {
+            max-height: 600px;
+            overflow-y: auto;
+            padding-right: 0.5rem;
+        }
+
+        .letters-container::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .letters-container::-webkit-scrollbar-thumb {
+            background: var(--primary-pink);
+            border-radius: 10px;
+        }
+
+        .letter {
+            background: var(--glass);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            padding: 1.8rem;
+            border-radius: 24px;
+            margin-bottom: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+            animation: slideIn 0.5s ease-out backwards;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .letter::before {
+            content: '💌';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            font-size: 3rem;
+            opacity: 0.05;
+            transform: rotate(20deg);
+        }
+
+        .letter-text {
+            font-size: 1.05rem;
+            line-height: 1.7;
+            margin-bottom: 1rem;
+            white-space: pre-wrap;
+        }
+
+        .letter-date {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            font-style: italic;
+            margin-top: 2rem;
+            opacity: 0.7;
+        }
+
+    </style>
+</head>
+<body>
+    <!-- Lock Screen Overlay -->
+    <div id="lockScreen">
+        <div class="lock-card" id="lockCard">
+            <div class="heart-padlock">🔒❤️</div>
+            <h2 class="lock-title">Our Secret Space</h2>
+            <input type="password" id="passcodeInput" class="passcode-input" placeholder="••••••" maxlength="6">
+            <br>
+            <button class="unlock-btn" id="unlockBtn">Unlock</button>
+        </div>
+    </div>
+
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+
+    <div class="container">
+        <header>
+            <h1>💌 Love Letters</h1>
+            <p class="subtitle">For every day we're apart</p>
+            
+            <nav class="app-nav">
+                <a href="index.html" class="nav-item active">Letters</a>
+                <a href="gallery.html" class="nav-item">Gallery</a>
+            </nav>
+        </header>
+
+        <main>
+            <div class="input-card">
+                <textarea id="letterInput" placeholder="Write your letter for today..."></textarea>
+                <button class="send-btn" id="sendBtn">Send Letter</button>
+            </div>
+
+            <div class="letters-container" id="lettersContainer">
+                <!-- Letters will appear here -->
+            </div>
+        </main>
+    </div>
+
+    <script>
+        const CORRECT_PASSCODE = '071208';
+        const lockScreen = document.getElementById('lockScreen');
+        const lockCard = document.getElementById('lockCard');
+        const passcodeInput = document.getElementById('passcodeInput');
+        const unlockBtn = document.getElementById('unlockBtn');
+
+        const letterInput = document.getElementById('letterInput');
+        const sendBtn = document.getElementById('sendBtn');
+        const lettersContainer = document.getElementById('lettersContainer');
+
+        // Passcode Logic
+        const IS_UNLOCKED_KEY = 'isUnlocked_love_app';
+        
+        // Auto-unlock if already done in this session
+        if (sessionStorage.getItem(IS_UNLOCKED_KEY) === 'true') {
+            lockScreen.style.display = 'none';
+        }
+
+        unlockBtn.addEventListener('click', verifyPasscode);
+        passcodeInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') verifyPasscode();
+        });
+
+        function verifyPasscode() {
+            if (passcodeInput.value === CORRECT_PASSCODE) {
+                // Correct
+                sessionStorage.setItem(IS_UNLOCKED_KEY, 'true');
+                lockScreen.classList.add('hidden');
+                setTimeout(() => {
+                    lockScreen.style.display = 'none';
+                }, 800);
+            } else {
+                // Wrong
+                lockCard.classList.add('shake');
+                passcodeInput.value = '';
+                passcodeInput.style.borderColor = '#ff4d4d';
+                setTimeout(() => {
+                    lockCard.classList.remove('shake');
+                    passcodeInput.style.borderColor = 'var(--primary-pink)';
+                }, 400);
+            }
+        }
+
+        // Letter Logic
+        window.addEventListener('DOMContentLoaded', loadLetters);
+
+        sendBtn.addEventListener('click', () => {
+            const message = letterInput.value.trim();
+            
+            if (!message) {
+                alert("You can't send an empty letter, love! ✨");
+                return;
+            }
+
+            const letter = {
+                id: Date.now(),
+                text: message,
+                date: new Date().toLocaleString('en-US', {
+                    weekday: 'short',
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                })
+            };
+
+            saveLetter(letter);
+            addLetterToDOM(letter, true);
+            letterInput.value = '';
+            
+            sendBtn.innerHTML = "Sent with Love! ❤️";
+            setTimeout(() => {
+                sendBtn.innerHTML = "Send Letter";
+            }, 2000);
+        });
+
+        function saveLetter(letter) {
+            const letters = JSON.parse(localStorage.getItem('love_letters') || '[]');
+            letters.unshift(letter);
+            localStorage.setItem('love_letters', JSON.stringify(letters));
+        }
+
+        function loadLetters() {
+            const letters = JSON.parse(localStorage.getItem('love_letters') || '[]');
+            if (letters.length === 0) {
+                lettersContainer.innerHTML = '<div class="empty-state">No letters yet. Start writing your first one! ✨</div>';
+                return;
+            }
+            letters.forEach(letter => addLetterToDOM(letter));
+        }
+
+        function addLetterToDOM(letter, animate = false) {
+            const emptyState = lettersContainer.querySelector('.empty-state');
+            if (emptyState) emptyState.remove();
+
+            const letterDiv = document.createElement('div');
+            letterDiv.className = 'letter';
+            if (!animate) letterDiv.style.animationDelay = '0s';
+
+            letterDiv.innerHTML = `
+                <div class="letter-text">${escapeHtml(letter.text)}</div>
+                <div class="letter-date">
+                    <span>📅</span> ${letter.date}
+                </div>
+            `;
+
+            if (animate) {
+                lettersContainer.prepend(letterDiv);
+                letterDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                lettersContainer.appendChild(letterDiv);
+            }
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>
+
